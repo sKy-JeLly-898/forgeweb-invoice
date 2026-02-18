@@ -7,7 +7,7 @@ A modern, full-stack invoice management system built with Next.js 14, featuring 
 - **Next.js App Router** - Leveraging the latest Next.js features for optimal performance
 - **Invoice Management** - Create, edit, and manage invoices with ease
 - **Payment Tracking** - Mark invoices as paid and track payment status
-- **Email Integration** - Send professional emails using Mailtrap Email API with beautiful templates
+- **Email Integration** - Send professional emails with Nodemailer over SMTP
 - **PDF Generation** - Real custom PDF generation for invoices
 - **Client Communication** - Send invoices directly to clients and automated reminder emails
 - **Authentication** - Custom auth implementation using Auth.js with Magic Link authentication
@@ -22,10 +22,10 @@ A modern, full-stack invoice management system built with Next.js 14, featuring 
 
 **You will need your own domain name to use this project in production.**
 
-This project uses Mailtrap for email sending. While Mailtrap provides a demo domain for local development and testing, it does not work in production environments. To deploy this application and have functional email features, you must:
+This project uses SMTP for email sending via Nodemailer. To deploy this application and have functional email features, you must:
 
 1. Obtain your own domain name
-2. Configure it with Mailtrap or another email service provider
+2. Configure DNS records and SMTP credentials with your email service provider
 3. Update the email configuration in the project settings
 
 Without a custom domain, the email functionality (invoice delivery, reminders, magic link authentication) will not work in production.
@@ -33,7 +33,7 @@ Without a custom domain, the email functionality (invoice delivery, reminders, m
 ## Tech Stack
 
 - **Framework:** [Next.js](https://nextjs.org)
-- **Email Service:** [Mailtrap](https://l.rw.rw/jan_marshal)
+- **Email Transport:** [Nodemailer](https://nodemailer.com/about/)
 - **Styling:** [Tailwind CSS](https://tailwindcss.com) & [Shadcn UI](https://ui.shadcn.com)
 - **Database:** [Neon Postgres](https://neon.tech)
 - **ORM:** [Prisma](https://prisma.io)
@@ -65,12 +65,14 @@ Create a `.env` file in the root directory and add your configuration:
 ```env
 DATABASE_URL="your-neon-database-url"
 AUTH_SECRET="your-auth-secret"
-EMAIL_SERVER_USER=smtp@mailtrap.io
+EMAIL_SERVER_USER="your-smtp-username"
 EMAIL_SERVER_PASSWORD="your-password"
-EMAIL_SERVER_HOST=live.smtp.mailtrap.io
-EMAIL_SERVER_PORT=940
-EMAIL_FROM="your-email"
-MAILTRAP_TOKEN="your-mailtrap-api-key"
+EMAIL_SERVER_HOST=smtp.your-provider.com
+EMAIL_SERVER_PORT=587
+EMAIL_SERVER_SECURE=false
+EMAIL_FROM="billing@yourdomain.com"
+NEXTAUTH_URL="https://your-domain.com"
+NEXT_PUBLIC_APP_URL="https://your-domain.com"
 ```
 
 4. Set up the database:
@@ -100,7 +102,7 @@ This application is optimized for deployment on Vercel:
 4. Set up your custom domain for email functionality
 5. Deploy
 
-Remember to configure your domain name with Mailtrap before deploying to production to ensure email features work correctly.
+Remember to configure your domain and SMTP provider before deploying to production to ensure email features work correctly.
 
 ## License
 

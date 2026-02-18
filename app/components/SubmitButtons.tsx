@@ -20,7 +20,7 @@ export function SubmitButton({ text, variant }: iAppProps){
     const { pending } = useFormStatus();
     return (<>{ pending ? (
         <Button disabled className="w-full" variant={variant}>
-            <Loader2 className="size-4 mr-2 animate-spain"/> Please wait...
+            <Loader2 className="size-4 mr-2 animate-spin"/> Please wait...
         </Button>
         ) : (
         <Button type="submit" className="w-full" variant={variant}>

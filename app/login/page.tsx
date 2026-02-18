@@ -31,7 +31,10 @@ export default async function login() {
             <form 
                action={async (formData) => {
                "use server";
-               await signIn("nodemailer", formData)
+               await signIn("nodemailer", {
+                email: String(formData.get("email") ?? ""),
+                redirectTo: "/verify",
+               });
               }} 
               className="flex flex-col gap-y-4"
             >

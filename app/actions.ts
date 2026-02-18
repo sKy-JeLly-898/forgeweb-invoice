@@ -5,10 +5,16 @@ import { parseWithZod } from "@conform-to/zod"
 import { invoiceSchema, onboardingSchema } from "./utils/zodSchemas";
 import prisma from "./utils/db";
 import { redirect } from "next/navigation";
-import { Inclusive_Sans } from "next/font/google";
-import { emailClient } from "./utils/mailtrap";
 import { formatCurrency } from "./utils/formatCurrency";
-import { useId } from "react";
+import { getAppBaseUrl, sendEmail } from "./utils/email";
+
+function formatInvoiceDueDate(date: string, dueDateDays: number) {
+    const dueDate = new Date(date);
+    dueDate.setDate(dueDate.getDate() + dueDateDays);
+    return new Intl.DateTimeFormat("en-US", {
+        dateStyle: "long",
+    }).format(dueDate);
+}
 
 export async function onboardUser(prevState: any, formData: FormData){
     const session = await requireUser();
@@ -69,29 +75,26 @@ export async function createInvoice(prevState: any, formData: FormData){
         },
     });
 
-    await emailClient.send({
-        from: {
-            email: "hello@demomailtrap.co", // from Mailtrap dashboard
-            name: "Sameer Ahmed Qureshi"
-        },
-        to: [{ email: "sq56331@gmail.com" }],
-        // to: [{ email: submission.value.clientEmail}] // if you are using your're verified domain instead of hello@demomailtrap.co than use this because with this you can send mail to anyone you want too
-        // since I didn't had so I use my own hard coded email 
-        template_uuid: "ea006808-7e30-4e1b-8471-806cf61e5474",
-        template_variables: {
-            "clientName": submission.value.clientName,
-            "invoiceNumber": submission.value.invoiceNumber,
-            "dueDate": new Intl.DateTimeFormat("en-US", {
-                dateStyle: "long",
-            }).format(new Date(submission.value.date)),
-            "totalAmount": formatCurrency({
-                amount: submission.value.total,
-                currency: submission.value.currency as any,
-            }),
-            "invoiceLink": process.env.NODE_ENV !== 'production' 
-            ? `http://localhost:3000/api/invoice/${data.id}`
-            : `https://invoice-sameer00.vercel.app/api/invoice/${data.id}`,
-        },
+    const dueDate = formatInvoiceDueDate(submission.value.date, submission.value.dueDate);
+    const totalAmount = formatCurrency({
+        amount: submission.value.total,
+        currency: submission.value.currency as any,
+    });
+    const invoiceLink = `${getAppBaseUrl()}/api/invoice/${data.id}`;
+
+    await sendEmail({
+        to: submission.value.clientEmail,
+        subject: `Invoice ${submission.value.invoiceNumber} from ${submission.value.fromName}`,
+        text: `Hi ${submission.value.clientName}, your invoice ${submission.value.invoiceNumber} for ${totalAmount} is due on ${dueDate}. View invoice: ${invoiceLink}`,
+        html: `
+            <div style="font-family: Arial, sans-serif; line-height: 1.6;">
+                <h2>Invoice ${submission.value.invoiceNumber}</h2>
+                <p>Hi ${submission.value.clientName},</p>
+                <p>Your invoice for <strong>${totalAmount}</strong> is ready.</p>
+                <p><strong>Due date:</strong> ${dueDate}</p>
+                <p><a href="${invoiceLink}">View or download invoice PDF</a></p>
+            </div>
+        `,
     });
 
     return redirect("/dashboard/invoices")
@@ -133,28 +136,27 @@ export async function editInvoice(prevState: any, formData: FormData){
         },
     });
 
-    // Updated Invoice Email Notification
-    await emailClient.send({
-        from: {
-            email: "hello@demomailtrap.co", 
-            name: "Sameer Ahmed Qureshi"
-        },
-        to: [{ email: "sq56331@gmail.com" }],
-        template_uuid: "ba931337-0cee-4b9c-be54-04bb49480221",
-        template_variables: {
-            "clientName": submission.value.clientName,
-            "invoiceNumber": submission.value.invoiceNumber,
-            "dueDate": new Intl.DateTimeFormat("en-US", {
-                dateStyle: "long",
-            }).format(new Date(submission.value.date)),
-            "totalAmount": formatCurrency({
-                amount: submission.value.total,
-                currency: submission.value.currency as any,
-            }),
-            "invoiceLink": process.env.NODE_ENV !== 'production' 
-            ? `http://localhost:3000/api/invoice/${data.id}`
-            : `https://invoice-sameer00.vercel.app/api/invoice/${data.id}`,
-        },
+    const dueDate = formatInvoiceDueDate(submission.value.date, submission.value.dueDate);
+    const totalAmount = formatCurrency({
+        amount: submission.value.total,
+        currency: submission.value.currency as any,
+    });
+    const invoiceLink = `${getAppBaseUrl()}/api/invoice/${data.id}`;
+
+    await sendEmail({
+        to: submission.value.clientEmail,
+        subject: `Updated Invoice ${submission.value.invoiceNumber} from ${submission.value.fromName}`,
+        text: `Hi ${submission.value.clientName}, your invoice ${submission.value.invoiceNumber} has been updated. New total: ${totalAmount}. Due date: ${dueDate}. View invoice: ${invoiceLink}`,
+        html: `
+            <div style="font-family: Arial, sans-serif; line-height: 1.6;">
+                <h2>Updated Invoice ${submission.value.invoiceNumber}</h2>
+                <p>Hi ${submission.value.clientName},</p>
+                <p>Your invoice has been updated.</p>
+                <p><strong>Total amount:</strong> ${totalAmount}</p>
+                <p><strong>Due date:</strong> ${dueDate}</p>
+                <p><a href="${invoiceLink}">View or download updated invoice PDF</a></p>
+            </div>
+        `,
     });
 
     return redirect("/dashboard/invoices");

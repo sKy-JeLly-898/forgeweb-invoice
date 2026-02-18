@@ -1,7 +1,7 @@
 import { ReactNode } from "react";
 import { requireUser } from "../utils/hooks";
 import Link from "next/link";
-import Logo from "@/public/cash.png"
+import Logo from "@/public/logo.png"
 import Image from "next/image";
 import { DashboardLinks } from "../components/DashboardLinks";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -41,8 +41,8 @@ export default async function DashboardLayout({ children, }: { children: ReactNo
                 <div className="h-14 flex items-center border-b px-4 lg:h-[60px] lg:px-6">
                     <Link href="/" className="flex items-center gap-2">
                       <Image src={Logo} alt="Logo" className="size-10"/>
-                      <p className="text-2xl font-bold">
-                        Invoice<span className="text-blue-600">Sameer</span>
+                      <p className="text-2xl font-bold tracking-tight">
+                        ForgeWeb <span className="text-blue-600">Invoice</span>
                       </p>
                     </Link>
                 </div> 

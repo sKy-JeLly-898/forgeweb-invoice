@@ -1,6 +1,6 @@
 import prisma from "@/app/utils/db"
 import { requireUser } from "@/app/utils/hooks";
-import { emailClient } from "@/app/utils/mailtrap";
+import { getAppBaseUrl, sendEmail } from "@/app/utils/email";
 import { NextResponse } from "next/server"; 
 
 export async function POST(request: Request, {
@@ -24,21 +24,19 @@ export async function POST(request: Request, {
         return NextResponse.json({ error: "Invoice not found" }, { status: 404 });
     }
 
-    await emailClient.send({
-        from: {
-            email: "hello@demomailtrap.co", 
-            name: "Sameer Ahmed Qureshi"
-        },
-        to: [{ email: "sq56331@gmail.com" }],
-        template_uuid: "022044a2-5205-4af8-928b-66c7b1092981",
-        template_variables: {
-          "first_name": invoiceData.clientName,
-          company_info_name: "Invoice Sameer",
-          company_info_address: "1234 Street Chad",
-          company_info_city: "Karachi",
-          company_info_country: "Pakistan",
-          company_info_zip_code: "75500",
-        }
+    const invoiceLink = `${getAppBaseUrl()}/api/invoice/${invoiceData.id}`;
+    await sendEmail({
+      to: invoiceData.clientEmail,
+      subject: `Reminder: Invoice ${invoiceData.invoiceNumber} is due`,
+      text: `Hi ${invoiceData.clientName}, this is a reminder for invoice ${invoiceData.invoiceNumber}. View invoice: ${invoiceLink}`,
+      html: `
+        <div style="font-family: Arial, sans-serif; line-height: 1.6;">
+          <h2>Invoice Reminder</h2>
+          <p>Hi ${invoiceData.clientName},</p>
+          <p>This is a reminder for invoice <strong>${invoiceData.invoiceNumber}</strong>.</p>
+          <p><a href="${invoiceLink}">View or download invoice PDF</a></p>
+        </div>
+      `,
     });
     return NextResponse.json({ success: true });
 
